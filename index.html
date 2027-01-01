@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SponsorBridge — Product Strategy &amp; Monetisation (8x)</title>
+<style>
+  :root {
+    --canvas: #FFFFFF;
+    --paper: #F7F6F2;
+    --stone: #ECEAE4;
+    --rule: #E2DFD7;
+    --rule-strong: #C9C5B9;
+    --ink: #141413;
+    --ink-2: #3A3935;
+    --muted: #6B6961;
+    --subtle: #8C8980;
+    --accent: #1E4D3E;      /* single restrained brand accent: deep pine */
+    --accent-soft: #F1F5F3;
+    --neg: #7C3A2D;         /* muted clay for "before / cut" indicators only */
+    --neg-soft: #FBF5F3;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", Cambria, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: var(--sans);
+    background: #1C1C1A;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 20px 72px;
+  }
+
+  .deck-viewport {
+    position: relative;
+    width: min(1240px, 100%);
+    aspect-ratio: 16 / 9;
+    background: var(--canvas);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 46px 64px 40px;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--canvas);
+    overflow: hidden;
+  }
+
+  .slide.active {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .slide.paper { background: var(--paper); }
+
+  .slide.ink {
+    background: var(--ink);
+    color: #F5F4F0;
+  }
+
+  /* Header */
+  .s-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .slide.ink .s-top { border-bottom-color: rgba(255, 255, 255, 0.14); }
+
+  .section-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .slide.ink .section-kicker { color: rgba(255, 255, 255, 0.55); }
+
+  .wordmark {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .slide.ink .wordmark { color: rgba(255, 255, 255, 0.72); }
+
+  /* Titles */
+  .headline-block { margin-top: 22px; }
+
+  h1.cover-title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 72px;
+    letter-spacing: -0.025em;
+    line-height: 1.0;
+    color: #FFFFFF;
+  }
+
+  .accent-rule {
+    width: 56px;
+    height: 2px;
+    background: #6EA18F;
+    margin: 24px 0;
+  }
+
+  h2.s-title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 35px;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    color: var(--ink);
+    max-width: 980px;
+  }
+
+  .slide.ink h2.s-title { color: #FFFFFF; }
+
+  .s-sub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin-top: 8px;
+    max-width: 780px;
+  }
+
+  .slide.ink .s-sub { color: rgba(255, 255, 255, 0.68); }
+
+  .s-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 16px 0;
+  }
+
+  /* Footer */
+  .s-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 11px;
+    color: var(--subtle);
+    letter-spacing: 0.02em;
+  }
+
+  .slide.ink .s-foot {
+    border-top-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  /* Open editorial grids (hairline-separated, not bubble cards) */
+  .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .cols-asym { display: grid; grid-template-columns: 1.38fr 1fr; gap: 32px; }
+
+  .col-rule {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+  }
+  .col-rule.accent { border-top-color: var(--accent); }
+  .col-rule.muted { border-top-color: var(--rule-strong); }
+  .col-rule.neg { border-top-color: var(--neg); }
+  .col-rule.light { border-top-color: rgba(255, 255, 255, 0.45); }
+
+  .col-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .col-label.accent { color: var(--accent); }
+  .col-label.neg { color: var(--neg); }
+  .slide.ink .col-label { color: rgba(255, 255, 255, 0.55); }
+  .slide.ink .col-label.accent { color: #8ABBA9; }
+
+  h3.item-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .slide.ink h3.item-title { color: #FFFFFF; }
+
+  p.body-copy {
+    font-size: 13.2px;
+    line-height: 1.56;
+    color: var(--ink-2);
+  }
+
+  .slide.ink p.body-copy { color: rgba(255, 255, 255, 0.78); }
+
+  /* Subtle flat panels (only where structure helps) */
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 18px 20px;
+  }
+
+  .panel.white { background: #FFFFFF; }
+  .panel.accent { background: var(--accent-soft); border-color: #CDDCD5; }
+  .panel.ink-panel { background: var(--ink); border-color: var(--ink); color: #F5F4F0; }
+  .panel.neg { background: var(--neg-soft); border-color: #E5D1CC; }
+
+  /* Lists */
+  ul.ed-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  ul.ed-list li {
+    font-size: 12.8px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    padding-left: 14px;
+    position: relative;
+  }
+
+  ul.ed-list li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--subtle);
+  }
+
+  ul.ed-list.accent li::before { content: "–"; color: var(--accent); font-weight: 700; }
+  ul.ed-list.neg li::before { content: "×"; color: var(--neg); font-weight: 700; }
+  .panel.ink-panel ul.ed-list li, .slide.ink ul.ed-list li { color: rgba(255, 255, 255, 0.8); }
+  .panel.ink-panel ul.ed-list li::before, .slide.ink ul.ed-list li::before { color: #8ABBA9; }
+
+  /* Inline mono/code */
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--stone);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  .slide.ink code {
+    background: rgba(255, 255, 255, 0.1);
+    color: #F5F4F0;
+  }
+
+  /* Note strips */
+  .takeaway {
+    border-left: 2px solid var(--accent);
+    padding: 10px 16px;
+    background: var(--accent-soft);
+    font-size: 12.8px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .takeaway.plain {
+    background: var(--paper);
+    border-left-color: var(--ink);
+  }
+
+  /* Executive Tables */
+  table.exec {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+  }
+
+  table.exec th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  table.exec td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+    vertical-align: top;
+  }
+
+  table.exec tr.total td {
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--accent-soft);
+    border-top: 1.5px solid var(--accent);
+    border-bottom: 1.5px solid var(--accent);
+  }
+
+  table.exec td.num, table.exec th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Stat figure */
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 40px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .panel.ink-panel .stat-num { color: #FFFFFF; }
+
+  .stat-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .panel.ink-panel .stat-meta { color: rgba(255, 255, 255, 0.58); }
+
+  /* Cover metadata */
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    margin-top: 28px;
+  }
+
+  .meta-k {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    margin-bottom: 5px;
+  }
+
+  .meta-v {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Minimal presenter toolbar */
+  .controls {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #141413;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 5px 8px;
+    border-radius: 4px;
+    z-index: 100;
+  }
+
+  .controls button {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    border: 1px solid transparent;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .controls button:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .controls button.export-btn {
+    background: #F5F4F0;
+    color: #141413;
+    margin-left: 4px;
+  }
+
+  .controls button.export-btn:hover { background: #FFFFFF; }
+
+  .counter {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: rgba(0, 0, 0, 0.06);
+    z-index: 20;
+  }
+
+  .slide.ink ~ .progress-track { background: rgba(255, 255, 255, 0.08); }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 8.33%;
+    transition: width 0.25s ease;
+  }
+
+  /* Speaker Notes */
+  .notes-panel {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: min(350px, 92vw);
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    background: #141413;
+    color: #E6E5E0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 16px 18px;
+    border-radius: 4px;
+    z-index: 120;
+    display: none;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .notes-panel.open { display: block; }
+  .notes-panel h4 {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8ABBA9;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Print / 12-page PDF */
+  @page { size: 1280px 720px; margin: 0; }
+  @media print {
+    html, body { background: #FFFFFF; }
+    .stage { padding: 0; display: block; }
+    .deck-viewport {
+      width: 1280px;
+      height: auto;
+      aspect-ratio: auto;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .slide {
+      position: relative;
+      display: flex !important;
+      width: 1280px;
+      height: 720px;
+      page-break-after: always;
+      break-after: page;
+      animation: none !important;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+    .controls, .notes-panel, .progress-track { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="deck-viewport" id="deck">
+
+    <!-- ===================== SLIDE 1: COVER ===================== -->
+    <section class="slide ink active" data-notes="0:00–0:30 | Camera on. Speak calmly and clearly: 'Hi 8x team, I'm Shashank. SponsorBridge is the trust, deal-room, and escrow layer for micro-creator sponsorships. I'll walk through why now, the live user experience, how we make money, our Month-1 targets, the two-week build, and how we get to 100 paying brands.'">
+      <div class="s-top">
+        <span class="section-kicker">Product Manager Assignment &nbsp;/&nbsp; January 2027</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+
+      <div class="s-body">
+        <h1 class="cover-title">SponsorBridge</h1>
+        <div class="accent-rule"></div>
+        <p style="font-size:23px; font-weight:400; color:rgba(255,255,255,0.92); max-width:740px; line-height:1.35; letter-spacing:-0.01em;">
+          The trust, deal-room, and escrow layer for micro-creator sponsorships.
+        </p>
+        <p style="font-size:14px; color:rgba(255,255,255,0.58); max-width:660px; margin-top:16px; line-height:1.6;">
+          Brands sponsor YouTube and Instagram creators using verified 1st-party metrics and milestone escrow. Creators keep 100% of their rate and get paid on draft approval.
+        </p>
+
+        <div class="meta-strip">
+          <div>
+            <div class="meta-k">Live Prototype</div>
+            <div class="meta-v">sponser-bridge.vercel.app</div>
+          </div>
+          <div>
+            <div class="meta-k">Reviewer Accounts &nbsp;·&nbsp; Pass: 123456789</div>
+            <div class="meta-v">8xbusiness@8x.com &nbsp;/&nbsp; 8xcreator@8x.com</div>
+          </div>
+          <div>
+            <div class="meta-k">Prepared By</div>
+            <div class="meta-v">Shashank Swaroop &nbsp;·&nbsp; 8x Hiring</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Arrow keys to navigate &nbsp;·&nbsp; N for speaker notes &nbsp;·&nbsp; Export PDF for 12-page deck</span>
+        <span>01 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 2: WHY NOW ===================== -->
+    <section class="slide paper" data-notes="0:30–1:00 | Tie SponsorBridge to three shifts happening right now: rising paid-ad CAC pushing budgets to micro-creators, AI making fake media kits easy (so 1st-party verification matters), and lean AI startups needing self-serve distribution without agencies.">
+      <div class="s-top">
+        <span class="section-kicker">01 &nbsp;·&nbsp; Why Now</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">Three converging shifts make trust infrastructure urgent</h2>
+        <p class="s-sub">SponsorBridge is not another influencer directory. It addresses the breakdown of direct creator sponsorships under current market conditions.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-3">
+          <div class="col-rule">
+            <div class="col-label">01 &nbsp;·&nbsp; Paid Ad Fatigue</div>
+            <h3 class="item-title">Spend is shifting to micro-creators</h3>
+            <p class="body-copy">Rising CAC on Meta and Google pushes SaaS and DTC teams toward niche creators (5K–100K audience) who carry higher trust and stronger conversion intent than broad ad inventory.</p>
+            <p style="margin-top:16px; font-size:11.5px; color:var(--accent); font-weight:600; border-top:1px solid var(--rule); padding-top:10px;">
+              Agency spend &rarr; Direct creator partnerships
+            </p>
+          </div>
+
+          <div class="col-rule accent">
+            <div class="col-label accent">02 &nbsp;·&nbsp; Verification Crisis</div>
+            <h3 class="item-title">Screenshots are no longer proof</h3>
+            <p class="body-copy">AI editing tools make it trivial to fabricate media kits and view graphs. Brands increasingly require 1st-party, API-verified metrics before committing budget to a creator.</p>
+            <p style="margin-top:16px; font-size:11.5px; color:var(--accent); font-weight:600; border-top:1px solid var(--rule); padding-top:10px;">
+              Self-reported PDFs &rarr; OAuth &amp; token verification
+            </p>
+          </div>
+
+          <div class="col-rule">
+            <div class="col-label">03 &nbsp;·&nbsp; Lean Startup Boom</div>
+            <h3 class="item-title">Small teams need self-serve distribution</h3>
+            <p class="body-copy">Solo founders and seed teams launch new AI products weekly. They cannot justify $5K/month agencies or manage a dozen informal DM threads per launch campaign.</p>
+            <p style="margin-top:16px; font-size:11.5px; color:var(--accent); font-weight:600; border-top:1px solid var(--rule); padding-top:10px;">
+              Manual DMs &rarr; Structured escrow workflow
+            </p>
+          </div>
+        </div>
+
+        <div class="takeaway" style="margin-top:28px;">
+          <strong>Core thesis.</strong> As distribution fragments across millions of micro-creators and synthetic content erodes credibility, the durable layer is not discovery alone — it is the <strong>verification, contract, and escrow rail</strong> underneath every deal.
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Market Context</span>
+        <span>02 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 3: PROBLEM ===================== -->
+    <section class="slide" data-notes="1:00–1:25 | Keep this concrete. Both sides operate on blind trust today — brands risk wiring money for fake reach, creators risk posting and waiting 45+ days. Enterprise platforms ignore deals under $2,000.">
+      <div class="s-top">
+        <span class="section-kicker">02 &nbsp;·&nbsp; The Problem</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">Direct sponsorships break down where trust runs out</h2>
+        <p class="s-sub">Today's default stack is cold email, cropped screenshots, WhatsApp threads, and manual wire transfers.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-2">
+          <div class="col-rule neg">
+            <div class="col-label neg">Brand Side &nbsp;·&nbsp; Demand</div>
+            <h3 class="item-title">"Am I wiring $800 to inflated reach?"</h3>
+            <ul class="ed-list neg">
+              <li><strong>Unverifiable metrics.</strong> Cropped analytics screenshots are easy to manipulate or cherry-pick.</li>
+              <li><strong>Delivery risk.</strong> Paying upfront invites missed deadlines, off-brief integrations, or silence.</li>
+              <li><strong>Fragmented operations.</strong> Briefs, pricing, revisions, and invoices live across four separate tools.</li>
+              <li><strong>Weak accountability.</strong> No unified audit trail of approved deliverables or effective CPM.</li>
+            </ul>
+          </div>
+
+          <div class="col-rule neg">
+            <div class="col-label neg">Creator Side &nbsp;·&nbsp; Supply</div>
+            <h3 class="item-title">"The video is live — where is my payout?"</h3>
+            <ul class="ed-list neg">
+              <li><strong>Late or unpaid invoices.</strong> Net-60 delays and ghosted sponsors are common on direct deals.</li>
+              <li><strong>Scope creep.</strong> Informal requests turn into extra revisions without signed deliverables.</li>
+              <li><strong>Permission friction.</strong> Many creators hesitate to grant broad OAuth scopes to new startups.</li>
+              <li><strong>High agency cuts.</strong> Managers charge 20%–35% simply to coordinate mid-sized deals.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:26px; display:flex; align-items:center; justify-content:space-between; gap:24px;">
+          <div>
+            <div class="col-label" style="margin-bottom:4px;">Market Gap</div>
+            <p class="body-copy">Enterprise platforms (Grin, Aspire) are priced for Fortune 500 marketing teams. Direct deals in the <strong>$250–$2,500 range</strong> remain largely unmanaged.</p>
+          </div>
+          <div style="white-space:nowrap; font-size:12px; font-weight:700; color:var(--accent); border-left:1px solid var(--rule-strong); padding-left:20px;">
+            Underserved Wedge:<br/>$250 – $2,500 deals
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Two-Sided Problem Definition</span>
+        <span>03 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 4: TARGET USER & WEDGE ===================== -->
+    <section class="slide paper" data-notes="1:25–1:55 | Show discipline by choosing a narrow beachhead: Tech, AI & Productivity micro-creators (5K–100K) paired with seed/Series-A SaaS brands. Explain why this wedge converts fastest before expanding horizontally.">
+      <div class="s-top">
+        <span class="section-kicker">03 &nbsp;·&nbsp; Target User &amp; Beachhead</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">Win one narrow wedge first: Tech, AI &amp; Productivity</h2>
+        <p class="s-sub">Two-sided marketplaces stall when they target every category at once. We start where buyer intent, deal frequency, and reachability are highest.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-2">
+          <div class="panel white">
+            <div class="col-label accent">Supply Wedge &nbsp;·&nbsp; Creators</div>
+            <h3 class="item-title">Micro-Creators (5K – 100K audience)</h3>
+            <p class="body-copy">YouTube, Instagram, and X creators covering AI tools, coding tutorials, SaaS reviews, and productivity workflows.</p>
+            <ul class="ed-list accent">
+              <li>Too small for traditional talent agencies — no payment protection today.</li>
+              <li>Responsive to direct, relevant outreach for legitimate brand deals.</li>
+              <li>High-trust niche audiences yield strong conversion for software buyers.</li>
+            </ul>
+            <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--rule); font-size:12px; color:var(--muted);">
+              Typical package: <strong style="color:var(--ink);">$350 – $1,200</strong> per mid-roll, tutorial, or Short
+            </div>
+          </div>
+
+          <div class="panel white">
+            <div class="col-label accent">Demand Wedge &nbsp;·&nbsp; Paying Side</div>
+            <h3 class="item-title">Seed &amp; Series-A SaaS / AI Brands</h3>
+            <p class="body-copy">Lean founders and growth leads spending $500–$5,000 per month on repeatable creator acquisition experiments.</p>
+            <ul class="ed-list accent">
+              <li>Already sponsoring YouTube videos — visibly identifiable demand.</li>
+              <li>Prefer self-serve checkout over multi-week agency onboarding calls.</li>
+              <li>Require clean accounting receipts and verifiable reach per dollar.</li>
+            </ul>
+            <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--rule); font-size:12px; color:var(--muted);">
+              Activation moment: <strong style="color:var(--ink);">Pitch sent in 2 minutes</strong>, risk capped until approval
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:26px; padding-top:18px; border-top:1px solid var(--rule-strong);">
+          <div class="col-label" style="margin-bottom:12px;">Sequenced Category Expansion</div>
+          <div class="cols-4">
+            <div style="border-left:2px solid var(--accent); padding-left:12px;">
+              <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:0.08em;">PHASE 1 &nbsp;·&nbsp; NOW</div>
+              <div style="font-size:13.5px; font-weight:700; margin-top:3px;">Tech, AI &amp; SaaS</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Highest ROI &amp; active spend</div>
+            </div>
+            <div style="border-left:1px solid var(--rule-strong); padding-left:12px;">
+              <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.08em;">PHASE 2</div>
+              <div style="font-size:13.5px; font-weight:600; margin-top:3px;">Fintech &amp; Dev Tools</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Higher deal sizes ($1K–$3K)</div>
+            </div>
+            <div style="border-left:1px solid var(--rule-strong); padding-left:12px;">
+              <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.08em;">PHASE 3</div>
+              <div style="font-size:13.5px; font-weight:600; margin-top:3px;">Gaming &amp; Consumer Apps</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Repeat monthly volume</div>
+            </div>
+            <div style="border-left:1px solid var(--rule-strong); padding-left:12px;">
+              <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.08em;">PHASE 4</div>
+              <div style="font-size:13.5px; font-weight:600; margin-top:3px;">Cross-Border DTC &amp; FX</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">International payouts &amp; tax</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Target Market &amp; Wedge</span>
+        <span>04 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 5: FIRST-MINUTE UX AUDIT ===================== -->
+    <section class="slide" data-notes="1:55–2:40 | Walk through the real audit you performed on your own live prototype: fashion-style hero copy replaced, mixed rupee/dollar currency unified to USD, pricing & brand ledger fees exposed, and the leaked dev OTP removed from UI, API, and logs.">
+      <div class="s-top">
+        <span class="section-kicker">04 &nbsp;·&nbsp; First-Minute UX Audit</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">A first-time user should understand the product within 60 seconds</h2>
+        <p class="s-sub">I audited the live prototype with fresh eyes and resolved four concrete clarity, monetisation, and security gaps before submission.</p>
+      </div>
+
+      <div class="s-body">
+        <table class="exec">
+          <thead>
+            <tr>
+              <th style="width:18%;">Area</th>
+              <th style="width:39%;">Before Audit (Observed Friction)</th>
+              <th style="width:43%;">Shipped Fix (Live on Vercel Today)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Hero Clarity</strong></td>
+              <td style="color:var(--neg);">Editorial fashion copy (<em>"The Art of Simplicity — refined silhouettes"</em>) obscured what the product does.</td>
+              <td>Clear positioning: <strong>"Book Verified Creators. Pay Only On Approval."</strong> + 3 core pillars + two-sided CTAs.</td>
+            </tr>
+            <tr>
+              <td><strong>Currency</strong></td>
+              <td style="color:var(--neg);">Hero &amp; creator cards showed <code>₹</code> while ROI Calculator and deal records showed <code>$</code>.</td>
+              <td>Standardised on <strong>USD (<code>$</code>)</strong> across the UI; <code>INR / UPI</code> remains selectable inside Razorpay checkout.</td>
+            </tr>
+            <tr>
+              <td><strong>Monetisation</strong></td>
+              <td style="color:var(--neg);">No pricing section; pitch modal read <em>"Free ($0)"</em>; Brand Ledger hardcoded <code>$0.00 (0%)</code>.</td>
+              <td>Added 3-tier Pricing, break-even slider, Brand Pro modal, pitch fee preview, and dynamic <strong>6% / 3.5%</strong> ledger &amp; PDF invoices.</td>
+            </tr>
+            <tr>
+              <td><strong>Auth Trust</strong></td>
+              <td style="color:var(--neg);">Sign-up modal displayed and auto-filled the email OTP directly on screen — severe trust flaw.</td>
+              <td>Removed <code>demo_otp</code> from frontend UI, API response payload, and server logs. Codes go to inbox only.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top:26px;">
+          <div class="col-label" style="margin-bottom:12px;">First-60-Seconds Journey (Explore Without Creating an Account)</div>
+          <div class="cols-4">
+            <div class="panel">
+              <div style="font-size:10.5px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums;">00 – 05 sec</div>
+              <div style="font-size:13.5px; font-weight:700; margin:4px 0 3px;">Understand value</div>
+              <p class="body-copy" style="font-size:12px;">Headline explains both sides immediately alongside a verified creator card.</p>
+            </div>
+            <div class="panel">
+              <div style="font-size:10.5px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums;">05 – 25 sec</div>
+              <div style="font-size:13.5px; font-weight:700; margin:4px 0 3px;">Browse verified roster</div>
+              <p class="body-copy" style="font-size:12px;">Inspect media kits, verified badges, and transparent USD package rates.</p>
+            </div>
+            <div class="panel">
+              <div style="font-size:10.5px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums;">25 – 45 sec</div>
+              <div style="font-size:13.5px; font-weight:700; margin:4px 0 3px;">Evaluate ROI &amp; fees</div>
+              <p class="body-copy" style="font-size:12px;">Test the ROI Forecaster and monthly break-even fee slider interactively.</p>
+            </div>
+            <div class="panel">
+              <div style="font-size:10.5px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums;">45 – 60 sec</div>
+              <div style="font-size:13.5px; font-weight:700; margin:4px 0 3px;">Take high-intent action</div>
+              <p class="body-copy" style="font-size:12px;">Choose <em>I'm a Brand</em> or <em>I'm a Creator</em> — zero friction to get started.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>User Experience Audit &amp; Live Refinements</span>
+        <span>05 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 6: END-TO-END USER FLOW ===================== -->
+    <section class="slide paper" data-notes="2:40–3:30 | Walk through the 6 steps left to right. Explicitly explain WHY each step exists — the brief asks to make this obvious. Point out the revision loop and that the fee triggers strictly on approved draft.">
+      <div class="s-top">
+        <span class="section-kicker">05 &nbsp;·&nbsp; End-to-End User Flow</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">From initial pitch to payout — why every step exists</h2>
+        <p class="s-sub">Each state transition removes one concrete transaction risk: unclear scope, unbacked budgets, off-brief drafts, or unpaid work.</p>
+      </div>
+
+      <div class="s-body">
+        <svg viewBox="0 0 1120 330" width="100%" style="max-height:330px;">
+          <defs>
+            <marker id="mInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#52524E" />
+            </marker>
+            <marker id="mAcc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E4D3E" />
+            </marker>
+            <marker id="mNeg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3A2D" />
+            </marker>
+          </defs>
+
+          <!-- Clean horizontal swimlanes (subtle monochrome) -->
+          <rect x="0" y="10" width="1120" height="72" fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1" />
+          <text x="16" y="50" font-size="9.5" font-weight="700" fill="#6B6961" letter-spacing="1.4">BRAND</text>
+
+          <rect x="0" y="96" width="1120" height="74" fill="#F1F5F3" stroke="#CDDCD5" stroke-width="1" />
+          <text x="16" y="137" font-size="9.5" font-weight="700" fill="#1E4D3E" letter-spacing="1.4">ESCROW</text>
+
+          <rect x="0" y="184" width="1120" height="72" fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1" />
+          <text x="16" y="224" font-size="9.5" font-weight="700" fill="#6B6961" letter-spacing="1.4">CREATOR</text>
+
+          <!-- 1. Send Pitch -->
+          <rect x="88" y="22" width="142" height="48" fill="#FFFFFF" stroke="#141413" stroke-width="1.5" />
+          <text x="159" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#141413">1. Send Pitch</text>
+          <text x="159" y="57" text-anchor="middle" font-size="10" fill="#6B6961">Brief + Offer + Fee</text>
+
+          <line x1="159" y1="70" x2="159" y2="202" stroke="#52524E" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#mInk)" />
+          <line x1="159" y1="220" x2="246" y2="220" stroke="#52524E" stroke-width="1.3" marker-end="url(#mInk)" />
+
+          <rect x="116" y="204" width="86" height="32" fill="#F7F6F2" stroke="#C9C5B9" stroke-width="1" />
+          <text x="159" y="224" text-anchor="middle" font-size="10" font-weight="600" fill="#3A3935">Alert Received</text>
+
+          <!-- 2. Negotiate & Sign -->
+          <rect x="248" y="196" width="150" height="48" fill="#FFFFFF" stroke="#141413" stroke-width="1.5" />
+          <text x="323" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#141413">2. Negotiate &amp; Sign</text>
+          <text x="323" y="231" text-anchor="middle" font-size="10" fill="#6B6961">Chat · Counter · Contract</text>
+
+          <!-- 3. Escrow Locked -->
+          <path d="M 398 220 L 420 220 L 420 133 L 428 133" fill="none" stroke="#1E4D3E" stroke-width="1.7" marker-end="url(#mAcc)" />
+          <rect x="430" y="108" width="152" height="50" fill="#141413" stroke="#141413" stroke-width="1.5" />
+          <text x="506" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">3. Escrow Locked</text>
+          <text x="506" y="145" text-anchor="middle" font-size="10" fill="#A6CBBF">accepted · Funds held</text>
+
+          <!-- 4. Submit Draft -->
+          <path d="M 582 133 L 602 133 L 602 220 L 610 220" fill="none" stroke="#52524E" stroke-width="1.4" marker-end="url(#mInk)" />
+          <rect x="612" y="196" width="148" height="48" fill="#FFFFFF" stroke="#141413" stroke-width="1.5" />
+          <text x="686" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#141413">4. Submit Draft</text>
+          <text x="686" y="231" text-anchor="middle" font-size="10" fill="#6B6961">Unlisted link · in review</text>
+
+          <!-- 4 -> 5 -->
+          <line x1="686" y1="196" x2="686" y2="72" stroke="#52524E" stroke-width="1.4" marker-end="url(#mInk)" />
+
+          <!-- 5. Brand Reviews -->
+          <rect x="612" y="22" width="148" height="48" fill="#FFFFFF" stroke="#141413" stroke-width="1.5" />
+          <text x="686" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#141413">5. Brand Reviews</text>
+          <text x="686" y="57" text-anchor="middle" font-size="10" fill="#6B6961">Approve or request edit</text>
+
+          <!-- Clean Revise Loop -->
+          <path d="M 612 46 L 593 46 L 593 236 L 610 236" fill="none" stroke="#7C3A2D" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#mNeg)" />
+          <text x="587" y="88" text-anchor="end" font-size="9.5" font-weight="700" fill="#7C3A2D">Revise loop</text>
+
+          <!-- 6. Release + Fee -->
+          <path d="M 760 46 L 864 46 L 864 106" fill="none" stroke="#1E4D3E" stroke-width="1.8" marker-end="url(#mAcc)" />
+          <rect x="786" y="108" width="156" height="50" fill="#1E4D3E" />
+          <text x="864" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">6. Release &amp; Fee</text>
+          <text x="864" y="145" text-anchor="middle" font-size="10" fill="#D5E8E1">6% Starter · 3.5% Pro</text>
+
+          <!-- Payout -->
+          <path d="M 942 133 L 962 133 L 962 220 L 970 220" fill="none" stroke="#1E4D3E" stroke-width="1.7" marker-end="url(#mAcc)" />
+          <rect x="972" y="196" width="132" height="48" fill="#FFFFFF" stroke="#1E4D3E" stroke-width="1.8" />
+          <text x="1038" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E4D3E">Creator Payout</text>
+          <text x="1038" y="231" text-anchor="middle" font-size="10" fill="#6B6961">100% rate · Bank/UPI</text>
+
+          <!-- WHY row -->
+          <line x1="0" y1="274" x2="1120" y2="274" stroke="#C9C5B9" stroke-width="1" />
+          <text x="159" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#141413">WHY: Clear scope</text>
+          <text x="159" y="308" text-anchor="middle" font-size="9.5" fill="#6B6961">and budget upfront</text>
+
+          <text x="323" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#141413">WHY: Ends scope creep</text>
+          <text x="323" y="308" text-anchor="middle" font-size="9.5" fill="#6B6961">signed terms in one log</text>
+
+          <text x="506" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#141413">WHY: Proves funds</text>
+          <text x="506" y="308" text-anchor="middle" font-size="9.5" fill="#6B6961">before creator films</text>
+
+          <text x="686" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#141413">WHY: Quality gate</text>
+          <text x="686" y="308" text-anchor="middle" font-size="9.5" fill="#6B6961">before publishing live</text>
+
+          <text x="864" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#141413">WHY: Fair revenue</text>
+          <text x="864" y="308" text-anchor="middle" font-size="9.5" fill="#6B6961">billed only on success</text>
+
+          <text x="1038" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#141413">WHY: Repeat trust</text>
+          <text x="1038" y="308" text-anchor="middle" font-size="9.5" fill="#6B6961">ledger &amp; tax voucher</text>
+        </svg>
+
+        <div style="margin-top:8px; font-size:11.5px; color:var(--muted); text-align:center; letter-spacing:0.02em;">
+          <strong style="color:var(--ink);">Database state lifecycle:</strong> &nbsp;
+          <code>pending</code> &nbsp;&rarr;&nbsp;
+          <code>accepted (escrow_lock)</code> &nbsp;&rarr;&nbsp;
+          <code>in review</code> &nbsp;&rarr;&nbsp;
+          <code>completed (escrow_release + fee)</code> &nbsp;&rarr;&nbsp;
+          <code>withdrawal</code>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>User Journey &amp; Escrow State Machine</span>
+        <span>06 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 7: DUAL-TIER VERIFICATION ===================== -->
+    <section class="slide" data-notes="3:30–4:00 | Frame this as a product conversion trade-off, not just an API integration. OAuth-only loses hesitant creators; no verification ruins trust. Offering both maximizes verified supply without sacrificing integrity.">
+      <div class="s-top">
+        <span class="section-kicker">06 &nbsp;·&nbsp; Verification Design</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">Dual-tier verification protects trust without hurting signup</h2>
+        <p class="s-sub">Requiring Google OAuth alone drops privacy-cautious creators. Skipping checks invites fraud. Two tiers cover both ends of the spectrum.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-2">
+          <div class="col-rule accent">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <div class="col-label accent">Tier 1 &nbsp;·&nbsp; 1st-Party OAuth</div>
+              <span style="font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums;">&lt; 5 seconds</span>
+            </div>
+            <h3 class="item-title">Google OAuth + YouTube Data API v3</h3>
+            <div class="panel" style="margin:12px 0; font-size:12.4px; line-height:1.6;">
+              1. Creator authorizes read-only scope (<code>youtube.readonly</code>).<br/>
+              2. <strong>Identity check:</strong> Rejected (<code>403</code>) if Google email does not match the registered SponsorBridge account.<br/>
+              3. Pulls exact subscribers, channel ID, avatar, and average views across the <strong>last 10 uploads</strong>.
+            </div>
+            <ul class="ed-list accent">
+              <li>Strongest anti-impersonation guarantee.</li>
+              <li>Eliminates fake or outdated analytics screenshots.</li>
+            </ul>
+          </div>
+
+          <div class="col-rule">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <div class="col-label">Tier 2 &nbsp;·&nbsp; Zero-OAuth Fallback</div>
+              <span style="font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums;">~30 seconds</span>
+            </div>
+            <h3 class="item-title">Public Bio-Token Verification</h3>
+            <div class="panel" style="margin:12px 0; font-size:12.4px; line-height:1.6;">
+              1. System generates a unique code (e.g., <code>[SB-VERIFY-4]</code>).<br/>
+              2. Creator pastes it briefly into their YouTube description or Instagram bio.<br/>
+              3. Backend verifies the token, reads public count, and stores <strong>separate rows per <code>@handle</code></strong>. Safe to remove after.
+            </div>
+            <ul class="ed-list">
+              <li>Zero OAuth permissions required — rescues hesitant creators.</li>
+              <li>Supports Instagram and multi-channel YouTube portfolios.</li>
+            </ul>
+          </div>
+        </div>
+
+        <table class="exec" style="margin-top:22px;">
+          <thead>
+            <tr>
+              <th style="width:18%;">Dimension</th>
+              <th style="width:27%;">Tier 1: Google OAuth</th>
+              <th style="width:29%;">Tier 2: Bio-Token</th>
+              <th style="width:26%;">Product Implication</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Platforms</strong></td>
+              <td>YouTube</td>
+              <td>YouTube, Instagram (TikTok-ready)</td>
+              <td>Cross-platform roster coverage</td>
+            </tr>
+            <tr>
+              <td><strong>Data Depth</strong></td>
+              <td>Exact subs + 10-video avg views</td>
+              <td>Public follower / sub count</td>
+              <td>Distinct badge clarity for brands</td>
+            </tr>
+            <tr>
+              <td><strong>Known Risk</strong></td>
+              <td>Higher permission drop-off</td>
+              <td>IG scraping can break &rarr; API/review next</td>
+              <td>Higher overall verified activation</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="s-foot">
+        <span>Trust &amp; Onboarding Trade-Off</span>
+        <span>07 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 8: MONETISATION & PAYWALL ===================== -->
+    <section class="slide paper" data-notes="4:00–4:55 | Second highest-weighted section in 8x's rubric. Cover pricing, exact paywall location, why users pay, the $1,960 break-even math (and why 6% per draft equals 6% of total approved volume), and why users stay on-platform instead of moving to WhatsApp.">
+      <div class="s-top">
+        <span class="section-kicker">07 &nbsp;·&nbsp; Monetisation &amp; Paywall</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">Hybrid revenue: success-based escrow fee + Brand Pro SaaS</h2>
+        <p class="s-sub">Creators remain free to maximise supply liquidity. Brands pay only on approved drafts — and upgrade to Pro once volume passes $1,960/month.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-3" style="gap:20px;">
+          <div class="panel white">
+            <div class="col-label accent">Supply Side</div>
+            <h3 class="item-title">Creator Free</h3>
+            <div class="stat-num" style="margin:6px 0;">$0</div>
+            <div class="stat-meta">0% core fee &nbsp;·&nbsp; optional 1.5% Instant Payout</div>
+            <ul class="ed-list accent">
+              <li>Keep 100% of every approved deal</li>
+              <li>Verified profile, Deal Room &amp; e-contract</li>
+              <li>Free 2–3 day standard bank transfer</li>
+            </ul>
+          </div>
+
+          <div class="panel white">
+            <div class="col-label">Demand &nbsp;·&nbsp; Risk-Free Entry</div>
+            <h3 class="item-title">Brand Starter</h3>
+            <div class="stat-num" style="margin:6px 0;">$0<span style="font-family:var(--sans); font-size:13px; color:var(--muted);">/mo</span></div>
+            <div class="stat-meta">+ <strong>6.0%</strong> per approved draft</div>
+            <ul class="ed-list">
+              <li>Browse verified creators &amp; media kits</li>
+              <li>Up to 2 pitches / month</li>
+              <li>Pay $0 if no draft is approved</li>
+            </ul>
+          </div>
+
+          <div class="panel ink-panel">
+            <div class="col-label accent">Recurring SaaS Tier</div>
+            <h3 class="item-title">Brand Pro</h3>
+            <div class="stat-num" style="margin:6px 0;">$49<span style="font-family:var(--sans); font-size:13px; color:rgba(255,255,255,0.58);">/mo</span></div>
+            <div class="stat-meta">+ <strong style="color:#8ABBA9;">3.5%</strong> per approved draft (saves 2.5%)</div>
+            <ul class="ed-list">
+              <li>Unlimited pitches &amp; campaigns</li>
+              <li>Verified-only &amp; ER% filters</li>
+              <li>ROI / CPM PDF exports + 3 team seats</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cols-2" style="margin-top:22px;">
+          <div class="col-rule">
+            <div class="col-label">Where the Paywall Sits (3 High-Intent Moments)</div>
+            <ul class="ed-list" style="margin-top:6px;">
+              <li><strong>Pitch / Checkout Modal:</strong> Shows Creator Rate + <code>6%</code> (or <code>3.5%</code>) escrow fee + inline <em>Upgrade &amp; Save</em> option.</li>
+              <li><strong>Pitch #3 / Export Report Gate:</strong> Triggers the Brand Pro modal (<code>$49/mo</code>, or <code>$39/mo</code> annual).</li>
+              <li><strong>Brand Audit Ledger &amp; Invoice PDF:</strong> Records <code>$0</code> on deposits, <code>est.</code> on holds, and exact fee on approval.</li>
+            </ul>
+          </div>
+
+          <div class="col-rule accent">
+            <div class="col-label accent">Break-Even Math &amp; Disintermediation Defense</div>
+            <ul class="ed-list accent" style="margin-top:6px;">
+              <li><strong>Break-even:</strong> <code>$49 &divide; (6% &minus; 3.5%) = $1,960/mo</code> in approved drafts. Above that, Pro saves cash immediately.</li>
+              <li><strong>Percentage parity:</strong> 6% per approved draft equals 6% of total monthly approved volume (regardless of deal count).</li>
+              <li><strong>Why stay on-platform?</strong> At 3.5%, skipping costs $17.50 on a $500 deal — not worth losing escrow, contracts, tax receipts, or verified history.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Pricing, Paywall Placement &amp; Retention Logic</span>
+        <span>08 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 9: REVENUE MODEL ===================== -->
+    <section class="slide" data-notes="4:55–5:35 | State clearly that these are illustrative assumptions, not actual revenue. Highlight conservative $500 micro-creator deal size (not inflated $5K deals) and exact arithmetic compounding to ~$32K MRR (~$384K ARR) by Month 12.">
+      <div class="s-top">
+        <span class="section-kicker">08 &nbsp;·&nbsp; Revenue Model (Illustrative Assumptions)</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">Unit economics model: $612 to $32K MRR in 12 months</h2>
+        <p class="s-sub">Built on conservative micro-creator deal sizes ($500 AOV in M1/M6, $550 in M12) and 1.5–3.5 completed deals per brand per month.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-asym" style="align-items:center;">
+          <table class="exec">
+            <thead>
+              <tr>
+                <th>Monthly Metric</th>
+                <th class="num">Month 1</th>
+                <th class="num">Month 6</th>
+                <th class="num">Month 12</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Paying Brands <span style="color:var(--subtle); font-size:10.5px;">(Starter / Pro)</span></td>
+                <td class="num"><strong>15</strong> (12 / 3)</td>
+                <td class="num"><strong>100</strong> (64 / 36)</td>
+                <td class="num"><strong>400</strong> (240 / 160)</td>
+              </tr>
+              <tr>
+                <td>Completed Deals / Month</td>
+                <td class="num">18</td>
+                <td class="num">204</td>
+                <td class="num">920</td>
+              </tr>
+              <tr>
+                <td>Average Deal Size (AOV)</td>
+                <td class="num">$500</td>
+                <td class="num">$500</td>
+                <td class="num">$550</td>
+              </tr>
+              <tr>
+                <td><strong>Monthly Escrow GMV</strong></td>
+                <td class="num"><strong>$9,000</strong></td>
+                <td class="num"><strong>$102,000</strong></td>
+                <td class="num"><strong>$506,000</strong></td>
+              </tr>
+              <tr>
+                <td>Escrow Fee Revenue <span style="color:var(--subtle); font-size:10.5px;">(6% / 3.5%)</span></td>
+                <td class="num">$465</td>
+                <td class="num">$4,770</td>
+                <td class="num">$22,660</td>
+              </tr>
+              <tr>
+                <td>Brand Pro SaaS <span style="color:var(--subtle); font-size:10.5px;">($49/mo)</span></td>
+                <td class="num">$147</td>
+                <td class="num">$1,764</td>
+                <td class="num">$7,840</td>
+              </tr>
+              <tr>
+                <td>Instant Payouts <span style="color:var(--subtle); font-size:10.5px;">(1.5% on 20% GMV)</span></td>
+                <td class="num">$0</td>
+                <td class="num">$0</td>
+                <td class="num">$1,518</td>
+              </tr>
+              <tr class="total">
+                <td>Total MRR</td>
+                <td class="num">$612</td>
+                <td class="num">$6,534</td>
+                <td class="num">$32,018</td>
+              </tr>
+              <tr>
+                <td>Annualised Run Rate (MRR &times; 12)</td>
+                <td class="num">$7.3K</td>
+                <td class="num">$78.4K</td>
+                <td class="num"><strong>$384.2K</strong></td>
+              </tr>
+              <tr>
+                <td>Blended Take Rate <span style="color:var(--subtle); font-size:10.5px;">(Rev &divide; GMV)</span></td>
+                <td class="num">6.8%</td>
+                <td class="num">6.4%</td>
+                <td class="num">6.3%</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Restrained Monochrome + Deep Pine Chart -->
+          <div class="panel">
+            <div class="col-label" style="margin-bottom:12px;">Projected MRR Breakdown (USD)</div>
+            <svg viewBox="0 0 360 246" width="100%">
+              <line x1="48" y1="196" x2="342" y2="196" stroke="#141413" stroke-width="1" />
+              <line x1="48" y1="142" x2="342" y2="142" stroke="#E2DFD7" stroke-dasharray="2 3" />
+              <line x1="48" y1="88" x2="342" y2="88" stroke="#E2DFD7" stroke-dasharray="2 3" />
+              <line x1="48" y1="34" x2="342" y2="34" stroke="#E2DFD7" stroke-dasharray="2 3" />
+
+              <text x="41" y="200" text-anchor="end" font-size="9.5" fill="#8C8980">$0</text>
+              <text x="41" y="146" text-anchor="end" font-size="9.5" fill="#8C8980">$12K</text>
+              <text x="41" y="92" text-anchor="end" font-size="9.5" fill="#8C8980">$23K</text>
+              <text x="41" y="38" text-anchor="end" font-size="9.5" fill="#8C8980">$35K</text>
+
+              <!-- Month 1: $612 -->
+              <rect x="78" y="192" width="52" height="4" fill="#1E4D3E" />
+              <text x="104" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#141413">$612</text>
+              <text x="104" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3A3935">Month 1</text>
+              <text x="104" y="227" text-anchor="middle" font-size="9.5" fill="#8C8980">15 brands</text>
+
+              <!-- Month 6: $6,534 -->
+              <rect x="172" y="173.5" width="52" height="22.5" fill="#1E4D3E" />
+              <rect x="172" y="165" width="52" height="8.5" fill="#141413" />
+              <text x="198" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#141413">$6,534</text>
+              <text x="198" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3A3935">Month 6</text>
+              <text x="198" y="227" text-anchor="middle" font-size="9.5" fill="#8C8980">100 brands</text>
+
+              <!-- Month 12: $32,018 -->
+              <rect x="266" y="89.2" width="52" height="106.8" fill="#1E4D3E" />
+              <rect x="266" y="52.2" width="52" height="37" fill="#141413" />
+              <rect x="266" y="45" width="52" height="7.2" fill="#9A968A" />
+              <text x="292" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#141413">$32,018</text>
+              <text x="292" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3A3935">Month 12</text>
+              <text x="292" y="227" text-anchor="middle" font-size="9.5" fill="#8C8980">400 brands</text>
+            </svg>
+            <div style="display:flex; gap:14px; justify-content:center; font-size:10.5px; color:var(--muted); margin-top:4px;">
+              <span><span style="display:inline-block;width:8px;height:8px;background:#1E4D3E;margin-right:4px;"></span>Escrow Fee</span>
+              <span><span style="display:inline-block;width:8px;height:8px;background:#141413;margin-right:4px;"></span>Pro SaaS</span>
+              <span><span style="display:inline-block;width:8px;height:8px;background:#9A968A;margin-right:4px;"></span>Instant Payouts</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="takeaway plain" style="margin-top:16px; font-size:11.6px;">
+          <strong>Key assumptions.</strong> Deal frequency: M1 (1.0 Starter / 2.0 Pro), M6 (1.5 / 3.0), M12 (1.5 / 3.5). All figures are illustrative projections before ~2% payment-processing costs (absorbed within fee spread or passed through on cross-border rails).
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Financial Model — Illustrative Assumptions Only</span>
+        <span>09 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 10: METRICS & MONTH-1 TARGETS ===================== -->
+    <section class="slide paper" data-notes="5:35–6:05 | Explain why Completed Escrow GMV is a real double-sided North Star rather than vanity signups. Mention the paired deal-count metric and the four operational guardrails.">
+      <div class="s-top">
+        <span class="section-kicker">09 &nbsp;·&nbsp; Metrics &amp; Month-1 Targets</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">North Star: Completed Escrow GMV</h2>
+        <p class="s-sub">Signups are easy to inflate. Completed GMV rises only when a brand funds a deal, a creator delivers, and both parties approve the outcome.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-3" style="gap:20px; margin-bottom:22px;">
+          <div class="panel ink-panel">
+            <div class="col-label accent">North Star Metric</div>
+            <div class="stat-num" style="font-size:32px; margin-top:4px;">$9,000</div>
+            <div class="stat-meta">Month-1 Completed Escrow GMV (18 deals)</div>
+          </div>
+          <div class="panel white">
+            <div class="col-label">Paired Volume Check</div>
+            <div class="stat-num" style="font-size:32px; margin-top:4px;">4 – 5 / wk</div>
+            <div class="stat-meta">Completed verified deals (guards against 1 whale deal)</div>
+          </div>
+          <div class="panel white">
+            <div class="col-label">Month-1 Paying Brands</div>
+            <div class="stat-num" style="font-size:32px; margin-top:4px;">15 brands</div>
+            <div class="stat-meta">12 Starter + 3 Pro &nbsp;·&nbsp; $612 MRR</div>
+          </div>
+        </div>
+
+        <!-- Clean Monochrome Funnel -->
+        <div class="panel white" style="padding:18px 22px;">
+          <div class="col-label" style="margin-bottom:12px;">Month-1 Conversion Funnel Targets</div>
+          <svg viewBox="0 0 1040 162" width="100%">
+            <rect x="0" y="4" width="1040" height="25" fill="#F1F0EB" />
+            <rect x="0" y="4" width="1040" height="25" fill="#141413" />
+            <text x="14" y="21" font-size="11" font-weight="600" fill="#FFFFFF">1. Landing Page Visits</text>
+            <text x="1026" y="21" text-anchor="end" font-size="11" font-weight="600" fill="#FFFFFF">3,000 visits &nbsp;(100%)</text>
+
+            <rect x="0" y="36" width="1040" height="25" fill="#F1F0EB" />
+            <rect x="0" y="36" width="660" height="25" fill="#3A3935" />
+            <text x="14" y="53" font-size="11" font-weight="600" fill="#FFFFFF">2. Signups: 100 Brands (3.3%) &amp; 120 Creators (4.0%)</text>
+            <text x="1026" y="53" text-anchor="end" font-size="11" font-weight="600" fill="#141413">60 creators verified (50%)</text>
+
+            <rect x="0" y="68" width="1040" height="25" fill="#F1F0EB" />
+            <rect x="0" y="68" width="440" height="25" fill="#5C5A54" />
+            <text x="14" y="85" font-size="11" font-weight="600" fill="#FFFFFF">3. Brand First Pitch Sent (40% of signups)</text>
+            <text x="1026" y="85" text-anchor="end" font-size="11" font-weight="600" fill="#141413">40 active brands</text>
+
+            <rect x="0" y="100" width="1040" height="25" fill="#F1F0EB" />
+            <rect x="0" y="100" width="325" height="25" fill="#2E6452" />
+            <text x="14" y="117" font-size="11" font-weight="600" fill="#FFFFFF">4. Accepted &amp; Escrow Locked (50%)</text>
+            <text x="1026" y="117" text-anchor="end" font-size="11" font-weight="600" fill="#141413">20 deals locked</text>
+
+            <rect x="0" y="132" width="1040" height="25" fill="#F1F0EB" />
+            <rect x="0" y="132" width="270" height="25" fill="#1E4D3E" />
+            <text x="14" y="149" font-size="11" font-weight="700" fill="#FFFFFF">5. Draft Approved &amp; Paid (90%)</text>
+            <text x="1026" y="149" text-anchor="end" font-size="11" font-weight="700" fill="#1E4D3E">18 deals &nbsp;·&nbsp; 15 paying brands</text>
+          </svg>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:20px; padding-top:14px; border-top:1px solid var(--rule-strong);">
+          <div>
+            <div class="col-label" style="margin-bottom:2px;">Dispute Rate</div>
+            <div style="font-family:var(--serif); font-size:24px; color:var(--ink);">&lt; 5%</div>
+          </div>
+          <div>
+            <div class="col-label" style="margin-bottom:2px;">Median Pitch &rarr; Accept</div>
+            <div style="font-family:var(--serif); font-size:24px; color:var(--ink);">&lt; 48 hrs</div>
+          </div>
+          <div>
+            <div class="col-label" style="margin-bottom:2px;">Payout Latency</div>
+            <div style="font-family:var(--serif); font-size:24px; color:var(--ink);">&lt; 24 hrs</div>
+          </div>
+          <div>
+            <div class="col-label" style="margin-bottom:2px;">Creator Verify Rate</div>
+            <div style="font-family:var(--serif); font-size:24px; color:var(--ink);">&gt; 50%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Instrumentation &amp; Launch Guardrails</span>
+        <span>10 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 11: FIRST 2-WEEK BUILD ===================== -->
+    <section class="slide" data-notes="6:05–6:45 | Show ruthless prioritisation for 1 engineer over 14 days. Every item on the left connects directly to verifying supply, completing escrow deals, or charging fees. Every cut on the right has a clear reason and trigger.">
+      <div class="s-top">
+        <span class="section-kicker">10 &nbsp;·&nbsp; First Build (2-Week Sprint)</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">What one engineer ships in 14 days — and what we cut</h2>
+        <p class="s-sub">Protect engineering focus for the single revenue-producing loop: Verify &rarr; Pitch &rarr; Lock Escrow &rarr; Approve &rarr; Record Fee.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-asym" style="gap:32px; align-items:start;">
+          <div class="col-rule accent">
+            <div class="col-label accent" style="margin-bottom:8px;">P0 &nbsp;·&nbsp; In Scope (Weeks 1–2)</div>
+            <table class="exec" style="font-size:11.8px;">
+              <thead>
+                <tr><th style="width:12%;">Days</th><th style="width:52%;">Deliverable</th><th style="width:36%;">Exit Criteria</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>D1–2</strong></td>
+                  <td>Clear landing page, USD pricing, JWT + OTP / Google auth</td>
+                  <td>&lt;60s comprehension; no leaked OTPs</td>
+                </tr>
+                <tr>
+                  <td><strong>D3–4</strong></td>
+                  <td>Dual-tier creator verification (OAuth + Bio-Token)</td>
+                  <td>&gt;50% verified activation</td>
+                </tr>
+                <tr>
+                  <td><strong>D5–7</strong></td>
+                  <td>Search filters + Pitch &rarr; Deal Room (chat, counter, e-contract)</td>
+                  <td>Signed deal created end-to-end</td>
+                </tr>
+                <tr>
+                  <td><strong>D8–10</strong></td>
+                  <td>Escrow checkout (6% fee) + Razorpay HMAC + atomic DB release</td>
+                  <td>Zero double-spends; fee logged</td>
+                </tr>
+                <tr>
+                  <td><strong>D11–12</strong></td>
+                  <td>2-pitch free gate &rarr; Brand Pro modal ($49/mo) + ledger PDF</td>
+                  <td>Live paywall &amp; invoice verified</td>
+                </tr>
+                <tr>
+                  <td><strong>D13–14</strong></td>
+                  <td>Funnel event tracking (PostHog) + QA + seeded demo accounts</td>
+                  <td>All 5 funnel events firing</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-rule neg">
+            <div class="col-label neg" style="margin-bottom:4px;">Deliberately Left Out (v1 Cuts)</div>
+            <ul class="ed-list neg">
+              <li><strong>Native iOS / Android apps.</strong> Web + PWA covers early users at a fraction of the engineering cost.</li>
+              <li><strong>WebSockets chat.</strong> Short polling (2.5s–10s) holds reliably until &gt;500 concurrent rooms.</li>
+              <li><strong>AI matching engine.</strong> Under 200 creators, sharp filters and curated shortlists outperform ML.</li>
+              <li><strong>Multi-currency FX &amp; tax filing.</strong> Ship USD + INR/UPI first; automate tax once cross-border volume justifies it.</li>
+              <li><strong>Live video &amp; automated RazorpayX payouts.</strong> Async chat and semi-manual payouts validate demand first.</li>
+            </ul>
+            <div class="panel" style="margin-top:16px; font-size:11.6px; line-height:1.5;">
+              <strong>Prototype transparency.</strong> The sandbox already explores Jitsi video rooms and test-mode RazorpayX payouts to validate UX — in a fresh production sprint, I would defer hardening both until after Month-1 revenue.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Engineering Prioritisation &amp; Scope Discipline</span>
+        <span>11 / 12</span>
+      </div>
+    </section>
+
+    <!-- ===================== SLIDE 12: GROWTH + AI NOTE ===================== -->
+    <section class="slide ink" data-notes="6:45–7:30 | Close calmly and confidently. Cover the 3-phase path to 100 paying brands without paid ads, give an honest summary of how you used AI vs. your own judgment, and invite reviewers to test the live demo accounts.">
+      <div class="s-top">
+        <span class="section-kicker">11 &nbsp;·&nbsp; Growth &amp; Closing Note</span>
+        <span class="wordmark">SponsorBridge</span>
+      </div>
+      <div class="headline-block">
+        <h2 class="s-title">Reaching the first 100 paying brands — with zero ad spend</h2>
+        <p class="s-sub">Seed high-intent creator supply first, reach brands already spending on YouTube, then turn every deal into a distribution loop.</p>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-3" style="gap:28px;">
+          <div class="col-rule light">
+            <div class="col-label accent">Phase 1 &nbsp;·&nbsp; Weeks 1–2</div>
+            <h3 class="item-title">Seed 60–100 Creators</h3>
+            <p class="body-copy">Targeted, MX-verified outreach to 5K–50K Tech &amp; AI YouTubers — strictly paced, never spam blasts. Offer: 0% creator fees and featured placement on the launch roster.</p>
+            <div style="margin-top:12px; font-size:11.5px; color:#8ABBA9; font-weight:600;">Target: 60 verified profiles</div>
+          </div>
+
+          <div class="col-rule light">
+            <div class="col-label accent">Phase 2 &nbsp;·&nbsp; Weeks 2–8</div>
+            <h3 class="item-title">Brands #1 – #30</h3>
+            <p class="body-copy"><strong>Reverse sponsor hunting.</strong> Identify SaaS and AI startups already sponsoring YouTube descriptions. Message founders on LinkedIn/X: test escrow risk-free, pay only on approved drafts.</p>
+            <div style="margin-top:12px; font-size:11.5px; color:#8ABBA9; font-weight:600;">Target: First 30 paying brands</div>
+          </div>
+
+          <div class="col-rule light">
+            <div class="col-label accent">Phase 3 &nbsp;·&nbsp; Months 2–6</div>
+            <h3 class="item-title">Brands #31 – #100</h3>
+            <p class="body-copy"><strong>Product-led loops.</strong> Bring-Your-Own-Creator escrow invites, SEO-indexed <code>/@handle</code> bio booking pages, a free Rate Calculator, and launches on Product Hunt &amp; Indie Hackers.</p>
+            <div style="margin-top:12px; font-size:11.5px; color:#8ABBA9; font-weight:600;">Target: 100 paying brands (~$6.5K MRR)</div>
+          </div>
+        </div>
+
+        <div class="cols-2" style="margin-top:30px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.14);">
+          <div>
+            <div class="col-label accent" style="margin-bottom:6px;">How I Used AI vs. Human Judgment</div>
+            <p class="body-copy" style="font-size:12.4px;">
+              AI accelerated full-stack prototyping, copy drafts, and diagram formatting. Human judgment drove the wedge choice, dual-tier verification trade-off, catching the exposed OTP and hardcoded <code>$0</code> ledger fee, unifying currency, and flagging what is test-mode versus live.
+            </p>
+          </div>
+          <div>
+            <div class="col-label" style="margin-bottom:6px;">Live Sandbox &amp; Hardening Roadmap</div>
+            <p class="body-copy" style="font-size:12.4px; font-variant-numeric:tabular-nums;">
+              <strong>Prototype:</strong> https://sponser-bridge.vercel.app/<br/>
+              <strong>Brand:</strong> <code>8xbusiness@8x.com</code> &nbsp;&middot;&nbsp; <strong>Creator:</strong> <code>8xcreator@8x.com</code> &nbsp;&middot;&nbsp; <strong>Pass:</strong> <code>123456789</code><br/>
+              <span style="color:rgba(255,255,255,0.52); font-size:11.4px;">Next engineering hardening: Redis OTPs, row-locked balance txns, WebSockets, live RazorpayX &amp; YouTube metrics.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-foot">
+        <span>Shashank Swaroop &nbsp;·&nbsp; Product Manager Assignment for 8x</span>
+        <span>12 / 12</span>
+      </div>
+    </section>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<!-- Speaker Notes Drawer (N) -->
+<aside class="notes-panel" id="notesPanel">
+  <h4><span>Speaker Notes (Loom)</span><button onclick="toggleNotes()" style="background:none;border:none;color:#8C8980;cursor:pointer;font-size:13px;">Close</button></h4>
+  <div id="notesText"></div>
+</aside>
+
+<!-- Minimal Presenter Toolbar -->
+<nav class="controls" aria-label="Slide controls">
+  <button onclick="prevSlide()" title="Previous (Left Arrow)">&larr; Prev</button>
+  <span class="counter" id="counter">01 / 12</span>
+  <button onclick="nextSlide()" title="Next (Right Arrow)">Next &rarr;</button>
+  <button onclick="toggleNotes()" title="Speaker Notes (N)">Notes</button>
+  <button onclick="toggleFullscreen()" title="Fullscreen (F)">Fullscreen</button>
+  <button class="export-btn" onclick="window.print()" title="Export 12-page landscape PDF">Export PDF</button>
+</nav>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progressFill = document.getElementById('progressFill');
+  const notesPanel = document.getElementById('notesPanel');
+  const notesText = document.getElementById('notesText');
+  let current = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counter.textContent = `${String(current + 1).padStart(2, '0')} / ${slides.length}`;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    notesText.textContent = slides[current].dataset.notes || '';
+  }
+
+  function nextSlide() { if (current < slides.length - 1) { current++; render(); } }
+  function prevSlide() { if (current > 0) { current--; render(); } }
+  function toggleNotes() { notesPanel.classList.toggle('open'); }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    if (e.key.toLowerCase() === 'n') toggleNotes();
+    if (e.key.toLowerCase() === 'f') toggleFullscreen();
+  });
+
+  render();
+</script>
+</body>
+</html>
