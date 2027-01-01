@@ -203,7 +203,7 @@
   .col-label.accent { color: var(--accent); }
   .col-label.neg { color: var(--neg); }
   .slide.ink .col-label { color: rgba(255, 255, 255, 0.55); }
-  .slide.ink .col-label.accent { color: #8ABBA9; }
+  .slide.ink .col-label.accent, .panel.ink-panel .col-label.accent { color: #8ABBA9; }
 
   h3.item-title {
     font-size: 18px;
@@ -214,7 +214,7 @@
     color: var(--ink);
   }
 
-  .slide.ink h3.item-title { color: #FFFFFF; }
+  .slide.ink h3.item-title, .panel.ink-panel h3.item-title { color: #FFFFFF; }
 
   p.body-copy {
     font-size: 13.2px;
@@ -475,29 +475,60 @@
     justify-content: space-between;
   }
 
-  /* Print / 12-page PDF */
-  @page { size: 1280px 720px; margin: 0; }
+  /* Print / 12-page 16:9 Widescreen PDF */
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
   @media print {
-    html, body { background: #FFFFFF; }
-    .stage { padding: 0; display: block; }
+    *, *::before, *::after {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    html, body {
+      width: 13.333in !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #FFFFFF !important;
+    }
+    .stage {
+      padding: 0 !important;
+      margin: 0 !important;
+      display: block !important;
+      min-height: 0 !important;
+    }
     .deck-viewport {
-      width: 1280px;
-      height: auto;
-      aspect-ratio: auto;
-      box-shadow: none;
-      overflow: visible;
+      width: 13.333in !important;
+      max-width: none !important;
+      height: auto !important;
+      aspect-ratio: auto !important;
+      box-shadow: none !important;
+      overflow: visible !important;
     }
     .slide {
-      position: relative;
+      position: relative !important;
       display: flex !important;
-      width: 1280px;
-      height: 720px;
-      page-break-after: always;
-      break-after: page;
+      width: 13.333in !important;
+      height: 7.5in !important;
+      min-height: 7.5in !important;
+      max-height: 7.5in !important;
+      padding: 46px 64px 40px !important;
+      overflow: hidden !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      page-break-after: always !important;
+      break-after: page !important;
       animation: none !important;
     }
-    .slide:last-child { page-break-after: auto; break-after: auto; }
-    .controls, .notes-panel, .progress-track { display: none !important; }
+    .slide:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+    .controls, .notes-panel, .progress-track {
+      display: none !important;
+    }
   }
 </style>
 </head>
